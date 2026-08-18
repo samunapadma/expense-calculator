@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            width: 500px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px gray;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .expense-item {
+            padding: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Personal Expense Calculator</h1>
+
+    <label>Monthly Income:</label>
+    <input type="number" id="income" placeholder="Enter your income">
+
+    <h3>Add Expense</h3>
+
+    <label>Expense Category:</label>
+    <select id="category">
+        <option value="Food">Food</option>
+        <option value="Transport">Transport</option>
+        <option value="Education">Education</option>
+        <option value="Shopping">Shopping</option>
+        <option value="Bills">Bills</option>
+        <option value="Health">Health</option>
+        <option value="Others">Others</option>
+    </select>
+
+    <label>Expense Amount:</label>
+    <input type="number" id="amount" placeholder="Enter expense amount">
+
+    <button onclick="addExpense()">Add Expense</button>
+
+    <div id="expenseList"></div>
+
+    <button onclick="calculateSummary()">Calculate Summary</button>
+
+    <div class="result" id="result"></div>
+
+</div>
+
+<script>
+
+    // Array to store expenses
+    let expenses = [];
+
+    // Function to add expense
+    function addExpense() {
+
+        let category = document.getElementById("category").value;
+        let amount = Number(document.getElementById("amount").value);
+
+        if (amount <= 0) {
+            alert("Please enter a valid expense amount.");
+            return;
+        }
+
+        // Store expense
+        expenses.push({
+            category: category,
+            amount: amount
+        });
+
+        // Display expense
+        displayExpenses();
+
+        // Clear input
+        document.getElementById("amount").value = "";
+    }
+
+
+    // Function to display expenses
+    function displayExpenses() {
+
+        let list = document.getElementById("expenseList");
+
+        list.innerHTML = "<h3>Expenses</h3>";
+
+        for (let i = 0; i < expenses.length; i++) {
+
+            list.innerHTML += `
+                <div class="expense-item">
+                    ${expenses[i].category} - ₹${expenses[i].amount}
+                </div>
+            `;
+        }
+    }
+
+
+    // Function to calculate summary
+    function calculateSummary() {
+
+        let income = Number(document.getElementById("income").value);
+
+        if (income <= 0) {
+            alert("Please enter your income.");
+            return;
+        }
+
+        let totalExpense = 0;
+
+        // Calculate total expenses
+        for (let i = 0; i < expenses.length; i++) {
+            totalExpense += expenses[i].amount;
+        }
+
+        // Calculate savings
+        let savings = income - totalExpense;
+
+        // Category-wise calculation
+        let categories = {};
+
+        for (let i = 0; i < expenses.length; i++) {
+
+            let category = expenses[i].category;
+            let amount = expenses[i].amount;
+
+            if (categories[category]) {
+                categories[category] += amount;
+            } else {
+                categories[category] = amount;
+            }
+        }
+
+        // Display summary
+        let output = `
+            <h2>Summary Report</h2>
+            <p><strong>Income:</strong> ₹${income}</p>
+            <p><strong>Total Expenses:</strong> ₹${totalExpense}</p>
+            <p><strong>Savings:</strong> ₹${savings}</p>
+
+            <h3>Category-wise Expenses</h3>
+        `;
+
+        for (let category in categories) {
+
+            output += `
+                <p>
+                    <strong>${category}:</strong>
+                    ₹${categories[category]}
+                </p>
+            `;
+        }
+
+        // Savings condition
+        if (savings > 0) {
+            output += "<p>✅ You have savings this month.</p>";
+        } 
+        else if (savings === 0) {
+            output += "<p>⚠️ Your income and expenses are equal.</p>";
+        } 
+        else {
+            output += "<p>❌ Your expenses are higher than your income.</p>";
+        }
+
+        document.getElementById("result").innerHTML = output;
+    }
+
+</script>
+
+</body>
+</html>
